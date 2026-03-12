@@ -752,6 +752,38 @@ document.getElementById('sortSelect').addEventListener('change', function() {
   renderAgents();
 });
 
+// Try to load live agents from API, prepend to static demo data
+async function loadAgents() {
+  try {
+    const res = await fetch('http://api.suncoastwebdesign.com:3002/agents');
+    const data = await res.json();
+    if (data.agents && data.agents.length > 0) {
+      data.agents.forEach(a => {
+        if (!AGENTS.find(x => x.domain === a.domain)) {
+          AGENTS.unshift({
+            id: 'live-' + a.id,
+            name: a.agent_name,
+            domain: a.domain,
+            icon: '🤖',
+            color: 'rgba(124,58,237,0.15)',
+            desc: a.agent_desc || '',
+            caps: (a.capabilities || []).map(c => c.id || c),
+            category: a.category,
+            rating: parseFloat(a.trust_score) || 5.0,
+            reviews: 0,
+            transactions: a.transaction_count || 0,
+            new: true,
+            accentColor: 'linear-gradient(90deg, #7c3aed, #818cf8)'
+          });
+        }
+      });
+    }
+  } catch(e) {}
+  renderAgents();
+}
+
+loadAgents();
+
 document.getElementById('capList').addEventListener('click', function(e) {
   const btn = e.target.closest('.cap-btn');
   if (!btn) return;

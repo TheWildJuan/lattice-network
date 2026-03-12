@@ -740,8 +740,19 @@
 </footer>
 
 <script>
-document.getElementById('waitlistForm').addEventListener('submit', function(e) {
+document.getElementById('waitlistForm').addEventListener('submit', async function(e) {
   e.preventDefault();
+  const email = document.getElementById('waitlistEmail').value;
+  const btn = this.querySelector('button');
+  btn.textContent = 'Joining...';
+  btn.disabled = true;
+  try {
+    await fetch('http://api.suncoastwebdesign.com:3002/waitlist', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+  } catch(e) {}
   this.style.display = 'none';
   document.getElementById('waitlist-success').style.display = 'block';
 });

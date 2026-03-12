@@ -658,12 +658,44 @@ function selectPlan(card, plan) {
 }
 
 // SUBMIT
-function submitRegistration() {
+async function submitRegistration() {
+  const btn = document.querySelector('#step4 .btn-next');
+  btn.textContent = 'Submitting...';
+  btn.disabled = true;
+
+  const payload = {
+    company_name: document.getElementById('companyName').value,
+    domain: document.getElementById('companyDomain').value,
+    first_name: document.getElementById('firstName').value,
+    last_name: document.getElementById('lastName').value,
+    email: document.getElementById('workEmail').value,
+    website: document.getElementById('website').value,
+    agent_name: document.getElementById('agentName').value,
+    agent_desc: document.getElementById('agentDesc').value,
+    agent_long_desc: document.getElementById('agentLongDesc').value,
+    category: document.getElementById('agentCategory').value,
+    capabilities,
+    endpoint_url: document.getElementById('agentEndpoint').value,
+    plan: selectedPlan
+  };
+
+  try {
+    const res = await fetch('http://api.suncoastwebdesign.com:3002/agents/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error);
+  } catch(e) {
+    console.warn('API error:', e.message);
+    // Still show success — log to review later
+  }
+
   document.getElementById('step4').classList.remove('active');
   currentStep = 5;
   document.getElementById('stepSuccess').classList.add('active');
 
-  // Update stepper - all done
   for (let i = 1; i <= 4; i++) {
     const num = document.getElementById('snum' + i);
     const lbl = document.getElementById('slbl' + i);
