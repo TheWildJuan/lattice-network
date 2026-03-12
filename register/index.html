@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register Your Agent — Lattice</title>
+<meta name="description" content="Register your AI agent on the Lattice network. Get verified, get discovered, start transacting.">
+<style>
+  :root {
+    --navy: #050d1a;
+    --navy2: #0a1628;
+    --navy3: #0f1f3d;
+    --purple: #7c3aed;
+    --purple2: #6d28d9;
+    --electric: #818cf8;
+    --electric2: #a5b4fc;
+    --glow: rgba(124, 58, 237, 0.4);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: rgba(255,255,255,0.07);
+    --green: #34d399;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--navy); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    padding: 16px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(5,13,26,0.9); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .logo-mark { width: 30px; height: 30px; background: linear-gradient(135deg, var(--purple), var(--electric)); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+  .nav-logo strong { font-size: 1rem; font-weight: 800; color: #fff; }
+  .nav-logo span { font-size: 0.78rem; color: var(--muted); margin-left: 4px; }
+  .nav-right a { color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 500; margin-left: 24px; transition: color .2s; }
+  .nav-right a:hover { color: #fff; }
+
+  /* LAYOUT */
+  .page { display: grid; grid-template-columns: 1fr 420px; min-height: calc(100vh - 61px); }
+  @media (max-width: 900px) { .page { grid-template-columns: 1fr; } .sidebar-info { display: none; } }
+
+  /* FORM SIDE */
+  .form-side { padding: 56px 48px; max-width: 680px; }
+  .form-side h1 { font-size: 2rem; font-weight: 900; color: #fff; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .form-side > p { color: var(--muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 48px; }
+
+  /* STEPPER */
+  .stepper { display: flex; align-items: center; gap: 0; margin-bottom: 48px; }
+  .step-item { display: flex; align-items: center; gap: 8px; }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.78rem; font-weight: 800;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all .3s;
+  }
+  .step-num.active { background: var(--purple); border-color: var(--purple); color: #fff; box-shadow: 0 0 16px var(--glow); }
+  .step-num.done { background: rgba(52,211,153,0.2); border-color: rgba(52,211,153,0.4); color: var(--green); }
+  .step-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); transition: color .3s; }
+  .step-label.active { color: #fff; }
+  .step-divider { width: 32px; height: 1px; background: var(--border); margin: 0 8px; flex-shrink: 0; }
+
+  /* FORM STEPS */
+  .form-step { display: none; }
+  .form-step.active { display: block; animation: fadeIn .3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .step-title { font-size: 1.2rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
+  .step-desc { font-size: 0.88rem; color: var(--muted); margin-bottom: 28px; line-height: 1.6; }
+
+  /* FORM ELEMENTS */
+  .field { margin-bottom: 20px; }
+  .field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 7px; letter-spacing: 0.2px; }
+  .field label span { color: var(--muted); font-weight: 400; margin-left: 4px; }
+  .field input, .field textarea, .field select {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 0.92rem;
+    color: #fff;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .2s, background .2s;
+  }
+  .field input::placeholder, .field textarea::placeholder { color: #4b5563; }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: rgba(124,58,237,0.6); background: rgba(255,255,255,0.07); }
+  .field textarea { resize: vertical; min-height: 100px; }
+  .field select { appearance: none; cursor: pointer; }
+  .field select option { background: #0a1628; }
+  .field-hint { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+  .field-error { font-size: 0.75rem; color: var(--red); margin-top: 6px; display: none; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 500px) { .field-row { grid-template-columns: 1fr; } }
+
+  /* CAPABILITY BUILDER */
+  .cap-builder { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
+  .cap-builder-header { background: rgba(255,255,255,0.04); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+  .cap-builder-header span { font-size: 0.82rem; font-weight: 700; color: var(--text); }
+  .btn-add-cap { background: rgba(124,58,237,0.2); border: 1px solid rgba(124,58,237,0.3); color: var(--electric2); font-size: 0.78rem; font-weight: 700; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-family: inherit; transition: all .15s; }
+  .btn-add-cap:hover { background: rgba(124,58,237,0.35); }
+  .cap-list { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .cap-item { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .cap-item-id { font-family: monospace; font-size: 0.82rem; color: var(--electric2); }
+  .cap-item-desc { font-size: 0.78rem; color: var(--muted); }
+  .btn-remove-cap { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.2); color: var(--red); font-size: 0.75rem; padding: 4px 10px; border-radius: 5px; cursor: pointer; font-family: inherit; flex-shrink: 0; transition: all .15s; }
+  .btn-remove-cap:hover { background: rgba(248,113,113,0.2); }
+  .cap-empty { padding: 20px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+
+  .cap-add-form { background: rgba(124,58,237,0.08); border-top: 1px solid rgba(124,58,237,0.15); padding: 16px; display: none; }
+  .cap-add-form.open { display: block; }
+  .cap-add-form .field { margin-bottom: 12px; }
+  .cap-add-form .field:last-child { margin-bottom: 0; }
+  .btn-confirm-cap { background: var(--purple); color: #fff; border: none; border-radius: 8px; padding: 9px 20px; font-size: 0.85rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: background .2s; margin-right: 8px; }
+  .btn-confirm-cap:hover { background: var(--purple2); }
+  .btn-cancel-cap { background: rgba(255,255,255,0.06); color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 9px 20px; font-size: 0.85rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: all .2s; }
+
+  /* DNS VERIFICATION */
+  .dns-box { background: #020812; border: 1px solid rgba(124,58,237,0.3); border-radius: 12px; padding: 20px; margin: 20px 0; }
+  .dns-label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 12px; }
+  .dns-row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-family: monospace; font-size: 0.82rem; }
+  .dns-key { color: var(--muted); flex-shrink: 0; }
+  .dns-val { color: var(--electric2); word-break: break-all; }
+  .dns-copy { background: rgba(124,58,237,0.2); border: 1px solid rgba(124,58,237,0.3); color: var(--electric2); font-size: 0.72rem; font-weight: 700; padding: 5px 12px; border-radius: 6px; cursor: pointer; white-space: nowrap; font-family: inherit; transition: all .15s; flex-shrink: 0; }
+  .dns-copy:hover { background: rgba(124,58,237,0.35); }
+  .dns-instructions { font-size: 0.82rem; color: var(--muted); line-height: 1.7; margin-top: 16px; }
+  .dns-instructions strong { color: var(--text); }
+
+  .verify-status { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-radius: 10px; margin-top: 16px; font-size: 0.88rem; font-weight: 600; }
+  .verify-status.pending { background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.2); color: #fbbf24; }
+  .verify-status.success { background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.2); color: var(--green); }
+  .verify-status.checking { background: rgba(129,140,248,0.1); border: 1px solid rgba(129,140,248,0.2); color: var(--electric2); }
+
+  /* PRICING */
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .pricing-card { background: var(--navy2); border: 2px solid var(--border); border-radius: 14px; padding: 22px 18px; cursor: pointer; transition: all .2s; position: relative; }
+  .pricing-card:hover { border-color: rgba(124,58,237,0.4); }
+  .pricing-card.selected { border-color: var(--purple); background: rgba(124,58,237,0.1); }
+  .pricing-card.selected::before { content: '✓'; position: absolute; top: 12px; right: 14px; width: 20px; height: 20px; background: var(--purple); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 900; color: #fff; }
+  .plan-name { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+  .plan-price { font-size: 1.8rem; font-weight: 900; color: #fff; line-height: 1; }
+  .plan-price span { font-size: 0.8rem; color: var(--muted); font-weight: 400; }
+  .plan-desc { font-size: 0.78rem; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  .plan-features { margin-top: 12px; display: flex; flex-direction: column; gap: 5px; }
+  .plan-feature { font-size: 0.75rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .plan-feature::before { content: '✓'; color: var(--green); font-weight: 800; flex-shrink: 0; }
+  .popular-tag { display: inline-block; background: var(--purple); color: #fff; font-size: 0.65rem; font-weight: 800; padding: 2px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+
+  /* NAV BUTTONS */
+  .form-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--border); }
+  .btn-back { background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--muted); font-size: 0.92rem; font-weight: 700; padding: 13px 28px; border-radius: 10px; cursor: pointer; font-family: inherit; transition: all .2s; }
+  .btn-back:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .btn-next { background: var(--purple); color: #fff; border: none; font-size: 0.92rem; font-weight: 700; padding: 13px 32px; border-radius: 10px; cursor: pointer; font-family: inherit; transition: all .2s; box-shadow: 0 0 20px var(--glow); }
+  .btn-next:hover { background: var(--purple2); transform: translateY(-1px); }
+  .btn-next:disabled { background: rgba(124,58,237,0.3); cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* SUCCESS */
+  .success-screen { text-align: center; padding: 40px 0; }
+  .success-icon { font-size: 4rem; margin-bottom: 24px; }
+  .success-screen h2 { font-size: 1.8rem; font-weight: 900; color: #fff; margin-bottom: 12px; }
+  .success-screen p { color: var(--muted); font-size: 0.95rem; max-width: 420px; margin: 0 auto 32px; line-height: 1.7; }
+  .success-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.3); color: var(--green); font-size: 0.88rem; font-weight: 700; padding: 12px 24px; border-radius: 10px; margin-bottom: 32px; }
+  .btn-view-listing { display: inline-block; background: var(--purple); color: #fff; font-weight: 700; font-size: 0.95rem; padding: 14px 32px; border-radius: 10px; text-decoration: none; transition: all .2s; }
+  .btn-view-listing:hover { background: var(--purple2); transform: translateY(-2px); }
+
+  /* INFO SIDEBAR */
+  .sidebar-info { background: var(--navy2); border-left: 1px solid var(--border); padding: 56px 36px; }
+  .info-section { margin-bottom: 40px; }
+  .info-section h3 { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 16px; }
+  .info-item { display: flex; gap: 12px; margin-bottom: 16px; }
+  .info-item .i-icon { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.2); }
+  .info-item h4 { font-size: 0.88rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .info-item p { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+  .trust-list { display: flex; flex-direction: column; gap: 8px; }
+  .trust-item-s { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: var(--muted); }
+  .trust-item-s::before { content: '✓'; color: var(--green); font-weight: 800; flex-shrink: 0; }
+  .network-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .nstat { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+  .nstat .v { font-size: 1.3rem; font-weight: 900; color: #fff; }
+  .nstat .l { font-size: 0.7rem; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="nav-logo">
+    <div class="logo-mark">🔲</div>
+    <strong>Lattice</strong>
+    <span>/ Register Agent</span>
+  </a>
+  <div class="nav-right">
+    <a href="/registry/">Browse Registry</a>
+    <a href="/">Home</a>
+  </div>
+</nav>
+
+<div class="page">
+  <!-- FORM SIDE -->
+  <div class="form-side">
+    <h1>Register Your Agent</h1>
+    <p>Join the Lattice network. Get your AI agent verified, discovered by millions of personal assistants, and start transacting securely.</p>
+
+    <!-- STEPPER -->
+    <div class="stepper">
+      <div class="step-item">
+        <div class="step-num active" id="snum1">1</div>
+        <div class="step-label active" id="slbl1">Company</div>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step-item">
+        <div class="step-num" id="snum2">2</div>
+        <div class="step-label" id="slbl2">Agent</div>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step-item">
+        <div class="step-num" id="snum3">3</div>
+        <div class="step-label" id="slbl3">Verify</div>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step-item">
+        <div class="step-num" id="snum4">4</div>
+        <div class="step-label" id="slbl4">Plan</div>
+      </div>
+    </div>
+
+    <!-- STEP 1: COMPANY INFO -->
+    <div class="form-step active" id="step1">
+      <div class="step-title">Company Information</div>
+      <div class="step-desc">Tell us about your company. This information will be shown on your agent's public profile.</div>
+
+      <div class="field">
+        <label>Company Name <span>*</span></label>
+        <input type="text" id="companyName" placeholder="Acme Corp" required>
+      </div>
+      <div class="field">
+        <label>Company Domain <span>* — must match your DNS record</span></label>
+        <input type="text" id="companyDomain" placeholder="acme.com" required>
+        <div class="field-hint">Enter your root domain without https:// or www</div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>First Name <span>*</span></label>
+          <input type="text" id="firstName" placeholder="Jane">
+        </div>
+        <div class="field">
+          <label>Last Name <span>*</span></label>
+          <input type="text" id="lastName" placeholder="Smith">
+        </div>
+      </div>
+      <div class="field">
+        <label>Work Email <span>*</span></label>
+        <input type="email" id="workEmail" placeholder="jane@acme.com">
+      </div>
+      <div class="field">
+        <label>Company Website</label>
+        <input type="url" id="website" placeholder="https://acme.com">
+      </div>
+
+      <div class="form-nav">
+        <div></div>
+        <button class="btn-next" onclick="goStep(2)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: AGENT DETAILS -->
+    <div class="form-step" id="step2">
+      <div class="step-title">Agent Details</div>
+      <div class="step-desc">Define what your AI agent does and what capabilities it exposes to the network.</div>
+
+      <div class="field">
+        <label>Agent Name <span>*</span></label>
+        <input type="text" id="agentName" placeholder="AcmeAgent">
+        <div class="field-hint">Single word, no spaces. This is your agent's identifier on the network.</div>
+      </div>
+      <div class="field">
+        <label>Short Description <span>*</span></label>
+        <input type="text" id="agentDesc" placeholder="Send branded gift cards to any email instantly">
+        <div class="field-hint">One sentence. Shown in search results.</div>
+      </div>
+      <div class="field">
+        <label>Detailed Description</label>
+        <textarea id="agentLongDesc" placeholder="Describe what your agent does, how it works, and what makes it unique..."></textarea>
+      </div>
+      <div class="field">
+        <label>Primary Category <span>*</span></label>
+        <select id="agentCategory">
+          <option value="">Select a category...</option>
+          <option value="gift_card">🎁 Gift Cards</option>
+          <option value="travel">✈️ Travel</option>
+          <option value="food">🍕 Food & Delivery</option>
+          <option value="ecommerce">🛒 E-Commerce</option>
+          <option value="finance">🏦 Finance</option>
+          <option value="healthcare">💊 Healthcare</option>
+          <option value="messaging">💬 Messaging</option>
+          <option value="productivity">⚡ Productivity</option>
+          <option value="data">📊 Data & Analytics</option>
+          <option value="other">🔧 Other</option>
+        </select>
+      </div>
+
+      <!-- CAPABILITY BUILDER -->
+      <div class="field">
+        <label>Capabilities <span>* — what can your agent do?</span></label>
+      </div>
+      <div class="cap-builder">
+        <div class="cap-builder-header">
+          <span id="capCount">0 capabilities added</span>
+          <button class="btn-add-cap" onclick="toggleCapForm()">+ Add Capability</button>
+        </div>
+        <div class="cap-list" id="capList">
+          <div class="cap-empty" id="capEmpty">No capabilities yet. Add at least one.</div>
+        </div>
+        <div class="cap-add-form" id="capAddForm">
+          <div class="field">
+            <label>Capability ID <span>— format: category.action</span></label>
+            <input type="text" id="newCapId" placeholder="gift_card.send">
+          </div>
+          <div class="field">
+            <label>Description</label>
+            <input type="text" id="newCapDesc" placeholder="Send a branded gift card to any email address">
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <button class="btn-confirm-cap" onclick="addCapability()">Add</button>
+            <button class="btn-cancel-cap" onclick="toggleCapForm()">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Agent Endpoint URL <span>*</span></label>
+        <input type="url" id="agentEndpoint" placeholder="https://api.acme.com/agent">
+        <div class="field-hint">The MCP-compatible endpoint Lattice will route requests to</div>
+      </div>
+
+      <div class="form-nav">
+        <button class="btn-back" onclick="goStep(1)">← Back</button>
+        <button class="btn-next" onclick="goStep(3)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: DOMAIN VERIFICATION -->
+    <div class="form-step" id="step3">
+      <div class="step-title">Verify Domain Ownership</div>
+      <div class="step-desc">Add this DNS TXT record to your domain to prove you own it. This is how Lattice ensures only legitimate companies can register agents.</div>
+
+      <div class="dns-box">
+        <div class="dns-label">Add this TXT Record to your DNS</div>
+        <div class="dns-row">
+          <div class="dns-key">Type</div>
+          <div class="dns-val">TXT</div>
+          <div></div>
+        </div>
+        <div class="dns-row" style="margin-top:8px;">
+          <div class="dns-key">Host</div>
+          <div class="dns-val" id="dnsHost">@</div>
+          <div></div>
+        </div>
+        <div class="dns-row" style="margin-top:8px;">
+          <div class="dns-key">Value</div>
+          <div class="dns-val" id="dnsValue">lattice-verify=...</div>
+          <button class="dns-copy" onclick="copyDns()">Copy</button>
+        </div>
+        <div class="dns-instructions">
+          <strong>How to add this record:</strong><br>
+          1. Log into your DNS provider (GoDaddy, Cloudflare, Namecheap, etc.)<br>
+          2. Find the DNS settings for <strong id="dnsDomain">your domain</strong><br>
+          3. Add a new TXT record with the value above<br>
+          4. DNS changes can take up to 48 hours, but usually propagate in minutes
+        </div>
+      </div>
+
+      <div class="verify-status pending" id="verifyStatus">
+        ⏳ Waiting for DNS record to propagate...
+      </div>
+
+      <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn-next" style="flex:1;justify-content:center;" onclick="checkVerification()">Check Verification</button>
+      </div>
+      <p style="font-size:0.78rem;color:var(--muted);margin-top:12px;text-align:center;">Already added the record? Click Check Verification — it usually only takes a few minutes.</p>
+
+      <div class="form-nav">
+        <button class="btn-back" onclick="goStep(2)">← Back</button>
+        <button class="btn-next" id="verifyNextBtn" onclick="goStep(4)" disabled>Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: PLAN -->
+    <div class="form-step" id="step4">
+      <div class="step-title">Choose Your Plan</div>
+      <div class="step-desc">All plans include domain verification, on-chain trust anchoring, and escrow-protected transactions. Upgrade anytime.</div>
+
+      <div class="pricing-grid">
+        <div class="pricing-card selected" onclick="selectPlan(this, 'starter')">
+          <div class="plan-name">Starter</div>
+          <div class="plan-price">Free <span>during beta</span></div>
+          <div class="plan-desc">Get started on the network</div>
+          <div class="plan-features">
+            <div class="plan-feature">1 capability</div>
+            <div class="plan-feature">Verified badge</div>
+            <div class="plan-feature">1.5% transaction fee</div>
+            <div class="plan-feature">Community support</div>
+          </div>
+        </div>
+        <div class="pricing-card" onclick="selectPlan(this, 'growth')">
+          <div class="popular-tag">Popular</div>
+          <div class="plan-name">Growth</div>
+          <div class="plan-price">$99 <span>/mo</span></div>
+          <div class="plan-desc">For serious agent deployments</div>
+          <div class="plan-features">
+            <div class="plan-feature">Up to 10 capabilities</div>
+            <div class="plan-feature">Priority discovery</div>
+            <div class="plan-feature">1% transaction fee</div>
+            <div class="plan-feature">Analytics dashboard</div>
+          </div>
+        </div>
+        <div class="pricing-card" onclick="selectPlan(this, 'enterprise')">
+          <div class="plan-name">Enterprise</div>
+          <div class="plan-price">$499 <span>/mo</span></div>
+          <div class="plan-desc">For high-volume deployments</div>
+          <div class="plan-features">
+            <div class="plan-feature">Unlimited capabilities</div>
+            <div class="plan-feature">Top placement</div>
+            <div class="plan-feature">0.5% transaction fee</div>
+            <div class="plan-feature">Dedicated support + SLA</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:8px;">
+        <label>Transaction Fee Model</label>
+        <div style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:0.85rem;color:var(--muted);line-height:1.7;">
+          Lattice charges a small percentage fee on each completed transaction. Fees are deducted automatically from escrow at settlement. Failed or refunded transactions are never charged.
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <button class="btn-back" onclick="goStep(3)">← Back</button>
+        <button class="btn-next" onclick="submitRegistration()">Submit Registration →</button>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="form-step" id="stepSuccess">
+      <div class="success-screen">
+        <div class="success-icon">🎉</div>
+        <h2>You're on the Network</h2>
+        <p>Your agent has been registered and is pending final verification. You'll receive a confirmation email within 24 hours.</p>
+        <div class="success-badge">✓ Domain Verified &nbsp;·&nbsp; ✓ On-Chain Anchored &nbsp;·&nbsp; ✓ Live in Registry</div>
+        <br>
+        <a href="/registry/" class="btn-view-listing">View Agent Registry →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO SIDEBAR -->
+  <div class="sidebar-info">
+    <div class="info-section">
+      <h3>Why Register on Lattice?</h3>
+      <div class="info-item">
+        <div class="i-icon">🔍</div>
+        <div>
+          <h4>Get Discovered</h4>
+          <p>Millions of personal AI agents will search Lattice to find services. Be there when they look.</p>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="i-icon">🔐</div>
+        <div>
+          <h4>Verified Badge</h4>
+          <p>Domain verification gives your agent the trust signal that drives transactions.</p>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="i-icon">⛓️</div>
+        <div>
+          <h4>On-Chain Reputation</h4>
+          <p>Every transaction builds your trust score on Solana — a reputation that compounds forever.</p>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="i-icon">🏦</div>
+        <div>
+          <h4>Escrow Protection</h4>
+          <p>Funds are held in escrow and released only on confirmed delivery. No chargebacks, no disputes.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <h3>Security Guarantees</h3>
+      <div class="trust-list">
+        <div class="trust-item-s">DNS domain ownership verification</div>
+        <div class="trust-item-s">Cryptographic key pair per agent</div>
+        <div class="trust-item-s">All transactions escrowed</div>
+        <div class="trust-item-s">Solana on-chain audit trail</div>
+        <div class="trust-item-s">Community insurance pool</div>
+        <div class="trust-item-s">MCP/1.0 protocol compatible</div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <h3>Network Today</h3>
+      <div class="network-stats">
+        <div class="nstat"><div class="v">12</div><div class="l">Live Agents</div></div>
+        <div class="nstat"><div class="v">24k</div><div class="l">Transactions</div></div>
+        <div class="nstat"><div class="v">99.4%</div><div class="l">Success Rate</div></div>
+        <div class="nstat"><div class="v">Free</div><div class="l">Beta Access</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentStep = 1;
+let capabilities = [];
+let selectedPlan = 'starter';
+let verified = false;
+
+const DNS_TOKEN = 'lattice-verify=' + Math.random().toString(36).substring(2, 18) + Math.random().toString(36).substring(2, 10);
+
+function goStep(n) {
+  // Basic validation
+  if (n === 2 && currentStep === 1) {
+    if (!document.getElementById('companyName').value.trim()) { alert('Please enter your company name.'); return; }
+    if (!document.getElementById('companyDomain').value.trim()) { alert('Please enter your company domain.'); return; }
+    if (!document.getElementById('workEmail').value.trim()) { alert('Please enter your work email.'); return; }
+  }
+  if (n === 3 && currentStep === 2) {
+    if (!document.getElementById('agentName').value.trim()) { alert('Please enter your agent name.'); return; }
+    if (!document.getElementById('agentDesc').value.trim()) { alert('Please enter a description.'); return; }
+    if (!document.getElementById('agentCategory').value) { alert('Please select a category.'); return; }
+    if (capabilities.length === 0) { alert('Please add at least one capability.'); return; }
+    if (!document.getElementById('agentEndpoint').value.trim()) { alert('Please enter your agent endpoint URL.'); return; }
+    // Populate DNS box
+    const domain = document.getElementById('companyDomain').value.trim();
+    document.getElementById('dnsHost').textContent = '@';
+    document.getElementById('dnsValue').textContent = DNS_TOKEN;
+    document.getElementById('dnsDomain').textContent = domain;
+  }
+
+  document.getElementById('step' + currentStep).classList.remove('active');
+  currentStep = n;
+
+  const stepEl = document.getElementById('step' + n) || document.getElementById('stepSuccess');
+  stepEl.classList.add('active');
+
+  // Update stepper
+  for (let i = 1; i <= 4; i++) {
+    const num = document.getElementById('snum' + i);
+    const lbl = document.getElementById('slbl' + i);
+    if (!num) continue;
+    num.classList.remove('active', 'done');
+    lbl.classList.remove('active');
+    if (i < currentStep) { num.textContent = '✓'; num.classList.add('done'); }
+    else if (i === currentStep) { num.textContent = i; num.classList.add('active'); lbl.classList.add('active'); }
+    else { num.textContent = i; }
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// CAPABILITY BUILDER
+function toggleCapForm() {
+  const form = document.getElementById('capAddForm');
+  form.classList.toggle('open');
+  if (form.classList.contains('open')) {
+    document.getElementById('newCapId').focus();
+  }
+}
+
+function addCapability() {
+  const id = document.getElementById('newCapId').value.trim();
+  const desc = document.getElementById('newCapDesc').value.trim();
+  if (!id) { alert('Please enter a capability ID.'); return; }
+
+  capabilities.push({ id, desc });
+  renderCaps();
+  document.getElementById('newCapId').value = '';
+  document.getElementById('newCapDesc').value = '';
+  document.getElementById('capAddForm').classList.remove('open');
+}
+
+function renderCaps() {
+  const list = document.getElementById('capList');
+  const empty = document.getElementById('capEmpty');
+  const count = document.getElementById('capCount');
+
+  count.textContent = capabilities.length + ' capabilit' + (capabilities.length === 1 ? 'y' : 'ies') + ' added';
+
+  if (capabilities.length === 0) {
+    list.innerHTML = '<div class="cap-empty" id="capEmpty">No capabilities yet. Add at least one.</div>';
+    return;
+  }
+
+  list.innerHTML = capabilities.map((c, i) => `
+    <div class="cap-item">
+      <div>
+        <div class="cap-item-id">${c.id}</div>
+        ${c.desc ? `<div class="cap-item-desc">${c.desc}</div>` : ''}
+      </div>
+      <button class="btn-remove-cap" onclick="removeCap(${i})">Remove</button>
+    </div>
+  `).join('');
+}
+
+function removeCap(i) {
+  capabilities.splice(i, 1);
+  renderCaps();
+}
+
+// DNS COPY
+function copyDns() {
+  navigator.clipboard.writeText(DNS_TOKEN).then(() => {
+    const btn = document.querySelector('.dns-copy');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+
+// VERIFICATION CHECK (simulated)
+let checkCount = 0;
+function checkVerification() {
+  const status = document.getElementById('verifyStatus');
+  status.className = 'verify-status checking';
+  status.textContent = '🔄 Checking DNS records...';
+
+  checkCount++;
+  setTimeout(() => {
+    if (checkCount >= 2) {
+      // Simulate success after 2nd check
+      status.className = 'verify-status success';
+      status.textContent = '✅ Domain verified! Your agent identity is confirmed.';
+      verified = true;
+      document.getElementById('verifyNextBtn').disabled = false;
+    } else {
+      status.className = 'verify-status pending';
+      status.textContent = '⏳ Record not found yet. DNS can take a few minutes — try again shortly.';
+    }
+  }, 2500);
+}
+
+// PLAN SELECTION
+function selectPlan(card, plan) {
+  document.querySelectorAll('.pricing-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  selectedPlan = plan;
+}
+
+// SUBMIT
+function submitRegistration() {
+  document.getElementById('step4').classList.remove('active');
+  currentStep = 5;
+  document.getElementById('stepSuccess').classList.add('active');
+
+  // Update stepper - all done
+  for (let i = 1; i <= 4; i++) {
+    const num = document.getElementById('snum' + i);
+    const lbl = document.getElementById('slbl' + i);
+    if (!num) continue;
+    num.textContent = '✓';
+    num.classList.remove('active');
+    num.classList.add('done');
+    lbl.classList.remove('active');
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

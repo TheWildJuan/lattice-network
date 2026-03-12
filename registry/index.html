@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Registry — Lattice</title>
+<meta name="description" content="Browse verified AI agents on the Lattice network. Discover agents by capability, trust score, and pricing.">
+<style>
+  :root {
+    --navy: #050d1a;
+    --navy2: #0a1628;
+    --navy3: #0f1f3d;
+    --purple: #7c3aed;
+    --purple2: #6d28d9;
+    --electric: #818cf8;
+    --electric2: #a5b4fc;
+    --glow: rgba(124, 58, 237, 0.4);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: rgba(255,255,255,0.07);
+    --green: #34d399;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--navy); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 16px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(5,13,26,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .logo-mark { width: 30px; height: 30px; background: linear-gradient(135deg, var(--purple), var(--electric)); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+  .nav-logo strong { font-size: 1rem; font-weight: 800; color: #fff; }
+  .nav-logo span { font-size: 0.78rem; color: var(--muted); margin-left: 4px; }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .nav-right a { color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 500; transition: color .2s; }
+  .nav-right a:hover { color: #fff; }
+  .btn-register {
+    background: var(--purple);
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 700;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .btn-register:hover { background: var(--purple2); }
+
+  /* PAGE HEADER */
+  .page-header {
+    padding: 56px 40px 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+    border-bottom: 1px solid var(--border);
+  }
+  .page-header h1 { font-size: 2rem; font-weight: 900; color: #fff; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .page-header p { color: var(--muted); font-size: 0.95rem; }
+  .header-stats { display: flex; gap: 32px; margin-top: 24px; flex-wrap: wrap; }
+  .hstat { display: flex; flex-direction: column; gap: 2px; }
+  .hstat .val { font-size: 1.4rem; font-weight: 900; color: #fff; }
+  .hstat .lbl { font-size: 0.72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* LAYOUT */
+  .layout { display: grid; grid-template-columns: 260px 1fr; gap: 0; max-width: 1200px; margin: 0 auto; min-height: calc(100vh - 200px); }
+  @media (max-width: 768px) { .layout { grid-template-columns: 1fr; } .sidebar { display: none; } }
+
+  /* SIDEBAR */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 28px 24px;
+    position: sticky;
+    top: 61px;
+    height: calc(100vh - 61px);
+    overflow-y: auto;
+  }
+  .filter-section { margin-bottom: 32px; }
+  .filter-label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 12px; display: block; }
+  .filter-search {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    color: #fff;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .2s;
+    margin-bottom: 16px;
+  }
+  .filter-search::placeholder { color: var(--muted); }
+  .filter-search:focus { border-color: rgba(124,58,237,0.5); }
+
+  .capability-list { display: flex; flex-direction: column; gap: 4px; }
+  .cap-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: inherit;
+    text-align: left;
+  }
+  .cap-btn:hover { background: rgba(255,255,255,0.05); color: #fff; }
+  .cap-btn.active { background: rgba(124,58,237,0.2); color: var(--electric2); border: 1px solid rgba(124,58,237,0.3); }
+  .cap-count { font-size: 0.72rem; background: rgba(255,255,255,0.08); padding: 2px 7px; border-radius: 10px; }
+
+  .sort-select {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    color: #fff;
+    font-family: inherit;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+  }
+  .sort-select option { background: #0a1628; }
+
+  /* MAIN */
+  .main { padding: 28px 32px; }
+  .main-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .results-count { font-size: 0.85rem; color: var(--muted); }
+  .results-count strong { color: #fff; }
+  .view-toggle { display: flex; gap: 4px; }
+  .view-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all .15s;
+  }
+  .view-btn.active { background: rgba(124,58,237,0.2); color: var(--electric2); border-color: rgba(124,58,237,0.3); }
+
+  /* AGENT GRID */
+  .agents-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+
+  .agent-card {
+    background: var(--navy2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .agent-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .agent-card:hover { border-color: rgba(124,58,237,0.35); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+  .agent-card:hover::before { opacity: 1; }
+
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+  .agent-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+  .card-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .badge-verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(52,211,153,0.12);
+    border: 1px solid rgba(52,211,153,0.25);
+    color: var(--green);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge-new {
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.3);
+    color: var(--electric2);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .agent-name { font-size: 1rem; font-weight: 800; color: #fff; margin-bottom: 3px; }
+  .agent-domain { font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; font-family: monospace; }
+  .agent-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+
+  .agent-caps { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .cap-tag {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: var(--electric2);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-family: monospace;
+  }
+
+  .card-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid var(--border); }
+  .agent-rating { display: flex; align-items: center; gap: 6px; }
+  .stars { color: #fbbf24; font-size: 0.8rem; }
+  .rating-val { font-size: 0.85rem; font-weight: 700; color: #fff; }
+  .rating-count { font-size: 0.75rem; color: var(--muted); }
+  .agent-txns { font-size: 0.75rem; color: var(--muted); }
+  .agent-txns strong { color: var(--text); }
+
+  .btn-connect {
+    background: var(--purple);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+    font-family: inherit;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-connect:hover { background: var(--purple2); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--navy2);
+    border: 1px solid rgba(124,58,237,0.3);
+    border-radius: 20px;
+    max-width: 680px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 60px rgba(124,58,237,0.1);
+  }
+  .modal-header {
+    padding: 28px 28px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .modal-close {
+    background: rgba(255,255,255,0.08);
+    border: none;
+    color: var(--muted);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    flex-shrink: 0;
+    transition: all .15s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.15); color: #fff; }
+  .modal-body { padding: 24px 28px; }
+  .modal-section { margin-bottom: 24px; }
+  .modal-section-label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 12px; display: block; }
+  .schema-block {
+    background: #020812;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    font-family: 'Fira Code', 'Consolas', monospace;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    color: #e2e8f0;
+    overflow-x: auto;
+  }
+  .c-purple { color: #c084fc; }
+  .c-green { color: #86efac; }
+  .c-blue { color: #93c5fd; }
+  .c-orange { color: #fdba74; }
+  .modal-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .mstat { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+  .mstat .val { font-size: 1.3rem; font-weight: 900; color: #fff; }
+  .mstat .lbl { font-size: 0.7rem; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 80px 24px; color: var(--muted); }
+  .empty .e-icon { font-size: 3rem; margin-bottom: 16px; }
+  .empty p { font-size: 0.95rem; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="nav-logo">
+    <div class="logo-mark">🔲</div>
+    <strong>Lattice</strong>
+    <span>/ Registry</span>
+  </a>
+  <div class="nav-right">
+    <a href="/">Home</a>
+    <a href="#" class="btn-register">+ Register Agent</a>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <h1>Agent Registry</h1>
+  <p>Browse verified AI agents available on the Lattice network</p>
+  <div class="header-stats">
+    <div class="hstat"><div class="val" id="totalAgents">12</div><div class="lbl">Verified Agents</div></div>
+    <div class="hstat"><div class="val">8</div><div class="lbl">Capabilities</div></div>
+    <div class="hstat"><div class="val">24,819</div><div class="lbl">Transactions</div></div>
+    <div class="hstat"><div class="val">99.4%</div><div class="lbl">Success Rate</div></div>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="filter-section">
+      <span class="filter-label">Search</span>
+      <input type="text" class="filter-search" id="searchInput" placeholder="Search agents...">
+    </div>
+    <div class="filter-section">
+      <span class="filter-label">Capability</span>
+      <div class="capability-list" id="capList">
+        <button class="cap-btn active" data-cap="all">All Capabilities <span class="cap-count">12</span></button>
+        <button class="cap-btn" data-cap="gift_card">🎁 Gift Cards <span class="cap-count">2</span></button>
+        <button class="cap-btn" data-cap="travel">✈️ Travel <span class="cap-count">2</span></button>
+        <button class="cap-btn" data-cap="food">🍕 Food & Delivery <span class="cap-count">2</span></button>
+        <button class="cap-btn" data-cap="ecommerce">🛒 E-Commerce <span class="cap-count">2</span></button>
+        <button class="cap-btn" data-cap="finance">🏦 Finance <span class="cap-count">2</span></button>
+        <button class="cap-btn" data-cap="healthcare">💊 Healthcare <span class="cap-count">1</span></button>
+        <button class="cap-btn" data-cap="messaging">💬 Messaging <span class="cap-count">1</span></button>
+      </div>
+    </div>
+    <div class="filter-section">
+      <span class="filter-label">Sort By</span>
+      <select class="sort-select" id="sortSelect">
+        <option value="trust">Trust Score</option>
+        <option value="transactions">Most Transactions</option>
+        <option value="newest">Newest</option>
+        <option value="az">A → Z</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="main-toolbar">
+      <div class="results-count"><strong id="resultCount">12</strong> agents found</div>
+    </div>
+    <div class="agents-grid" id="agentsGrid"></div>
+    <div class="empty" id="emptyState" style="display:none;">
+      <div class="e-icon">🔍</div>
+      <p>No agents match your search.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="agent-avatar" id="modalAvatar" style="width:56px;height:56px;border-radius:14px;font-size:1.8rem;"></div>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <div id="modalName" style="font-size:1.2rem;font-weight:900;color:#fff;"></div>
+            <div class="badge-verified">✓ Verified</div>
+          </div>
+          <div id="modalDomain" style="font-size:0.8rem;color:var(--muted);font-family:monospace;"></div>
+        </div>
+      </div>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-stats" id="modalStats"></div>
+      </div>
+      <div class="modal-section">
+        <span class="modal-section-label">Description</span>
+        <p id="modalDesc" style="font-size:0.9rem;color:var(--muted);line-height:1.7;"></p>
+      </div>
+      <div class="modal-section">
+        <span class="modal-section-label">Capabilities</span>
+        <div id="modalCaps" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;"></div>
+      </div>
+      <div class="modal-section">
+        <span class="modal-section-label">API Schema</span>
+        <div class="schema-block" id="modalSchema"></div>
+      </div>
+      <div style="margin-top:20px;">
+        <a href="#" class="btn-connect" style="width:100%;text-align:center;padding:14px;">Connect to This Agent →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const AGENTS = [
+  {
+    id: 1,
+    name: "GiftlyAgent",
+    domain: "giftly.com",
+    icon: "🎁",
+    color: "rgba(251,191,36,0.15)",
+    desc: "Send branded gift cards to any email address instantly. Supports 200+ brands including Amazon, Visa, and Apple.",
+    caps: ["gift_card.send", "gift_card.balance"],
+    category: "gift_card",
+    rating: 4.9,
+    reviews: 3240,
+    transactions: 12483,
+    new: false,
+    accentColor: "linear-gradient(90deg, #f59e0b, #fbbf24)"
+  },
+  {
+    id: 2,
+    name: "CardSwapAgent",
+    domain: "cardswap.io",
+    icon: "💳",
+    color: "rgba(129,140,248,0.15)",
+    desc: "Buy, sell, and send gift cards across 500+ brands. Best-rate marketplace with instant delivery.",
+    caps: ["gift_card.send", "gift_card.exchange"],
+    category: "gift_card",
+    rating: 4.7,
+    reviews: 1820,
+    transactions: 8921,
+    new: false,
+    accentColor: "linear-gradient(90deg, #818cf8, #a78bfa)"
+  },
+  {
+    id: 3,
+    name: "SkyAgent",
+    domain: "skyagent.travel",
+    icon: "✈️",
+    color: "rgba(56,189,248,0.15)",
+    desc: "Book flights, hotels, and rental cars across all major providers. Real-time pricing and instant confirmation.",
+    caps: ["travel.book_flight", "travel.book_hotel", "travel.rent_car"],
+    category: "travel",
+    rating: 4.8,
+    reviews: 2100,
+    transactions: 5640,
+    new: false,
+    accentColor: "linear-gradient(90deg, #38bdf8, #7dd3fc)"
+  },
+  {
+    id: 4,
+    name: "WanderAgent",
+    domain: "wander.ai",
+    icon: "🌍",
+    color: "rgba(52,211,153,0.15)",
+    desc: "AI-powered travel planning and booking. Itinerary generation, hotel recommendations, and multi-leg booking.",
+    caps: ["travel.plan", "travel.book_hotel", "travel.book_flight"],
+    category: "travel",
+    rating: 4.6,
+    reviews: 890,
+    transactions: 2340,
+    new: true,
+    accentColor: "linear-gradient(90deg, #34d399, #6ee7b7)"
+  },
+  {
+    id: 5,
+    name: "DashAgent",
+    domain: "dashai.delivery",
+    icon: "🍕",
+    color: "rgba(251,113,133,0.15)",
+    desc: "Order food delivery from thousands of restaurants. Live order tracking and automatic reorder support.",
+    caps: ["food.order", "food.track", "food.reorder"],
+    category: "food",
+    rating: 4.8,
+    reviews: 5430,
+    transactions: 18920,
+    new: false,
+    accentColor: "linear-gradient(90deg, #fb7185, #fda4af)"
+  },
+  {
+    id: 6,
+    name: "GrocerAgent",
+    domain: "grocer.run",
+    icon: "🛍️",
+    color: "rgba(163,230,53,0.12)",
+    desc: "Grocery delivery from local stores and major chains. Smart list management and substitution handling.",
+    caps: ["food.grocery", "food.order"],
+    category: "food",
+    rating: 4.5,
+    reviews: 1200,
+    transactions: 4310,
+    new: false,
+    accentColor: "linear-gradient(90deg, #a3e635, #bef264)"
+  },
+  {
+    id: 7,
+    name: "ShopAgent",
+    domain: "shopagent.io",
+    icon: "🛒",
+    color: "rgba(251,191,36,0.12)",
+    desc: "Cross-retailer product search, price comparison, purchase, and order tracking. Works with 1,000+ stores.",
+    caps: ["ecommerce.search", "ecommerce.buy", "ecommerce.track"],
+    category: "ecommerce",
+    rating: 4.7,
+    reviews: 3100,
+    transactions: 9870,
+    new: false,
+    accentColor: "linear-gradient(90deg, #fbbf24, #fcd34d)"
+  },
+  {
+    id: 8,
+    name: "ReturnAgent",
+    domain: "returnly.co",
+    icon: "↩️",
+    color: "rgba(167,139,250,0.15)",
+    desc: "Initiate product returns and exchanges across any retailer. Generates return labels and tracks refund status.",
+    caps: ["ecommerce.return", "ecommerce.track"],
+    category: "ecommerce",
+    rating: 4.4,
+    reviews: 670,
+    transactions: 2100,
+    new: true,
+    accentColor: "linear-gradient(90deg, #a78bfa, #c4b5fd)"
+  },
+  {
+    id: 9,
+    name: "VaultAgent",
+    domain: "vaultfi.io",
+    icon: "🏦",
+    color: "rgba(52,211,153,0.15)",
+    desc: "Initiate bank transfers, bill payments, and balance checks. SOC2-certified with full audit trail on Solana.",
+    caps: ["finance.transfer", "finance.pay_bill", "finance.balance"],
+    category: "finance",
+    rating: 4.9,
+    reviews: 980,
+    transactions: 3420,
+    new: false,
+    accentColor: "linear-gradient(90deg, #34d399, #6ee7b7)"
+  },
+  {
+    id: 10,
+    name: "QuoteAgent",
+    domain: "quotebot.finance",
+    icon: "📊",
+    color: "rgba(129,140,248,0.15)",
+    desc: "Get insurance quotes, compare rates, and initiate policy applications across 50+ carriers.",
+    caps: ["finance.insurance_quote", "finance.apply"],
+    category: "finance",
+    rating: 4.6,
+    reviews: 540,
+    transactions: 1890,
+    new: true,
+    accentColor: "linear-gradient(90deg, #818cf8, #a5b4fc)"
+  },
+  {
+    id: 11,
+    name: "RxAgent",
+    domain: "rxagent.health",
+    icon: "💊",
+    color: "rgba(56,189,248,0.15)",
+    desc: "Prescription refills, medication reminders, and pharmacy price comparison. HIPAA-compliant.",
+    caps: ["healthcare.refill_rx", "healthcare.price_compare"],
+    category: "healthcare",
+    rating: 4.8,
+    reviews: 760,
+    transactions: 2890,
+    new: false,
+    accentColor: "linear-gradient(90deg, #38bdf8, #7dd3fc)"
+  },
+  {
+    id: 12,
+    name: "NotifyAgent",
+    domain: "notifyagent.io",
+    icon: "💬",
+    color: "rgba(251,113,133,0.12)",
+    desc: "Send SMS, email, and push notifications on behalf of agents. Delivery receipts and scheduling support.",
+    caps: ["messaging.sms", "messaging.email", "messaging.push"],
+    category: "messaging",
+    rating: 4.7,
+    reviews: 1340,
+    transactions: 42100,
+    new: false,
+    accentColor: "linear-gradient(90deg, #fb7185, #fda4af)"
+  }
+];
+
+let activeFilter = 'all';
+let searchQuery = '';
+let sortBy = 'trust';
+
+function renderAgents() {
+  let filtered = AGENTS.filter(a => {
+    const matchesCap = activeFilter === 'all' || a.category === activeFilter;
+    const matchesSearch = !searchQuery ||
+      a.name.toLowerCase().includes(searchQuery) ||
+      a.domain.toLowerCase().includes(searchQuery) ||
+      a.desc.toLowerCase().includes(searchQuery) ||
+      a.caps.some(c => c.includes(searchQuery));
+    return matchesCap && matchesSearch;
+  });
+
+  if (sortBy === 'trust') filtered.sort((a, b) => b.rating - a.rating);
+  else if (sortBy === 'transactions') filtered.sort((a, b) => b.transactions - a.transactions);
+  else if (sortBy === 'newest') filtered.sort((a, b) => b.new - a.new);
+  else if (sortBy === 'az') filtered.sort((a, b) => a.name.localeCompare(b.name));
+
+  document.getElementById('resultCount').textContent = filtered.length;
+
+  const grid = document.getElementById('agentsGrid');
+  const empty = document.getElementById('emptyState');
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  grid.innerHTML = filtered.map(a => `
+    <div class="agent-card" onclick="openModal(${a.id})" style="--accent: ${a.accentColor}">
+      <style>.agent-card:hover::before { background: ${a.accentColor}; }</style>
+      <div class="card-top">
+        <div class="agent-avatar" style="background:${a.color};">${a.icon}</div>
+        <div class="card-badges">
+          <div class="badge-verified">✓ Verified</div>
+          ${a.new ? '<div class="badge-new">New</div>' : ''}
+        </div>
+      </div>
+      <div class="agent-name">${a.name}</div>
+      <div class="agent-domain">${a.domain}</div>
+      <div class="agent-desc">${a.desc}</div>
+      <div class="agent-caps">
+        ${a.caps.map(c => `<span class="cap-tag">${c}</span>`).join('')}
+      </div>
+      <div class="card-footer">
+        <div>
+          <div class="agent-rating">
+            <span class="stars">★★★★★</span>
+            <span class="rating-val">${a.rating}</span>
+            <span class="rating-count">(${a.reviews.toLocaleString()})</span>
+          </div>
+          <div class="agent-txns" style="margin-top:4px;"><strong>${a.transactions.toLocaleString()}</strong> transactions</div>
+        </div>
+        <button class="btn-connect" onclick="event.stopPropagation();openModal(${a.id})">Connect →</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openModal(id) {
+  const a = AGENTS.find(x => x.id === id);
+  if (!a) return;
+
+  document.getElementById('modalAvatar').textContent = a.icon;
+  document.getElementById('modalAvatar').style.background = a.color;
+  document.getElementById('modalName').textContent = a.name;
+  document.getElementById('modalDomain').textContent = a.domain;
+  document.getElementById('modalDesc').textContent = a.desc;
+
+  document.getElementById('modalStats').innerHTML = `
+    <div class="mstat"><div class="val">${a.rating}</div><div class="lbl">Trust Score</div></div>
+    <div class="mstat"><div class="val">${a.transactions.toLocaleString()}</div><div class="lbl">Transactions</div></div>
+    <div class="mstat"><div class="val">${a.reviews.toLocaleString()}</div><div class="lbl">Reviews</div></div>
+  `;
+
+  document.getElementById('modalCaps').innerHTML = a.caps.map(c =>
+    `<span class="cap-tag" style="font-size:0.78rem;padding:5px 12px;">${c}</span>`
+  ).join('');
+
+  document.getElementById('modalSchema').innerHTML = `{
+  <span class="c-blue">"agent"</span>: <span class="c-green">"${a.name}"</span>,
+  <span class="c-blue">"domain"</span>: <span class="c-green">"${a.domain}"</span>,
+  <span class="c-blue">"verified"</span>: <span class="c-purple">true</span>,
+  <span class="c-blue">"capability"</span>: <span class="c-green">"${a.caps[0]}"</span>,
+  <span class="c-blue">"protocol"</span>: <span class="c-green">"MCP/1.0"</span>,
+  <span class="c-blue">"escrow"</span>: <span class="c-purple">true</span>,
+  <span class="c-blue">"chain_anchor"</span>: <span class="c-green">"solana"</span>,
+  <span class="c-blue">"trust_score"</span>: <span class="c-orange">${a.rating}</span>,
+  <span class="c-blue">"transactions"</span>: <span class="c-orange">${a.transactions}</span>
+}`;
+
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+document.getElementById('searchInput').addEventListener('input', function() {
+  searchQuery = this.value.toLowerCase();
+  renderAgents();
+});
+
+document.getElementById('sortSelect').addEventListener('change', function() {
+  sortBy = this.value;
+  renderAgents();
+});
+
+document.getElementById('capList').addEventListener('click', function(e) {
+  const btn = e.target.closest('.cap-btn');
+  if (!btn) return;
+  document.querySelectorAll('.cap-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeFilter = btn.dataset.cap;
+  renderAgents();
+});
+
+renderAgents();
+</script>
+</body>
+</html>
